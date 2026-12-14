@@ -46,12 +46,15 @@
         }
         const weatherData = await weatherResponse.json();
         const weatherInfo = document.getElementById("weatherInfo");
+        const weeklyForecast = document.getElementById("weeklyForecast");
         weatherInfo.innerHTML = "";
+        weeklyForecast.innerHTML = "";
 
-
+        
         const forecastDates = weatherData.daily.time;
         const maxTemperatures = weatherData.daily.temperature_2m_max;
         const minTemperatures = weatherData.daily.temperature_2m_min;
+        const weatherCodes = weatherData.daily.weather_code;
 
         const temperature  = weatherData.hourly.temperature_2m[0];
         const precipitationProbability = weatherData.hourly.precipitation_probability[0];
@@ -72,6 +75,7 @@
         const ozone = airQualityData.hourly.ozone[0];
 
 
+        const weeklyTitle = document.createElement("h2");
 
         const cityDetails = document.createElement("p");
         const cityTitle = document.createElement("h2");
@@ -99,6 +103,69 @@
         airQualityDetails.textContent = `PM10: ${pm10} μg/m³, PM2.5: ${pm25} μg/m³, Ozone: ${ozone} μg/m³`;
         airQualityInfo.appendChild(airQualityTitle);
         airQualityInfo.appendChild(airQualityDetails);
+
+        weeklyTitle.textContent = "7-Day Forecast";
+        weeklyForecast.appendChild(weeklyTitle);
+        for(let i = 0; i < forecastDates.length; i++) {
+
+            const forecastDate = forecastDates[i];
+            const maxTemp = maxTemperatures[i];
+            const minTemp = minTemperatures[i];
+            const weatherCode = weatherCodes[i];
+            let weatherDescription;
+
+            if (weatherCode === 0) {
+                weatherDescription = "Clear sky ☀️";
+            }
+            else if (weatherCode === 1) {
+                weatherDescription = "Mainly clear 🌤️";
+            }
+            else if (weatherCode === 2) {
+                weatherDescription = "Partly cloudy ⛅";
+            }
+            else if (weatherCode === 3) {
+                weatherDescription = "Overcast ☁️";
+            }
+            else if (weatherCode === 61) {
+                weatherDescription = "Slight rain 🌧️";
+            }
+            else if (weatherCode === 45 || weatherCode === 48) {
+                weatherDescription = "Fog 🌫️";
+            }
+            else if (weatherCode === 51 || weatherCode === 53 || weatherCode === 55) {
+                weatherDescription = "Drizzle 🌦️";
+            }
+            else if (weatherCode === 63 || weatherCode === 65) {
+                weatherDescription = "Rain 🌧️";
+            }
+            else if (weatherCode === 71 || weatherCode === 73 || weatherCode === 75) {
+                weatherDescription = "Snow 🌨️";
+            }
+            else if (weatherCode === 80 || weatherCode === 81 || weatherCode === 82) {
+                weatherDescription = "Rain showers 🌧️";
+            }
+            else if (weatherCode === 95) {
+                weatherDescription = "Thunderstorm ⛈️";
+            }
+            else {
+                weatherDescription = "Unknown weather";
+            }
+
+            const forecastItem = document.createElement("div");
+            forecastItem.className = "forecast-item";
+            const forecastTitle = document.createElement("h3");
+            const forecastDetails = document.createElement("p");
+            const weatherText = document.createElement("p");
+            weatherText.textContent = weatherDescription;
+            forecastDetails.textContent = `Max Temp: ${maxTemp}°C, Min Temp: ${minTemp}°C`
+            forecastTitle.textContent = `Date: ${forecastDate}`;
+            forecastItem.appendChild(forecastTitle);
+            forecastItem.appendChild(weatherText);
+            forecastItem.appendChild(forecastDetails);
+            weeklyForecast.appendChild(forecastItem);
+        }
+
+        
 
         console.log(data);
         console.log(weatherData);

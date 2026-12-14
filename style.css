@@ -46,11 +46,21 @@ p{
     width: 300px;
 }
 
-#cityInfo, #weatherInfo, #airQualityInfo{
+#cityInfo, #weatherInfo, #airQualityInfo, #weeklyForecast{
 
     background-color: white;
     padding: 20px;
     margin: 20px auto;
     border-radius: 8px;
     max-width: 800px;
+}
+
+.forecast-item{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin: 10px 0;
+    background-color: lightgray;
+    border-radius: 5px;
 }
