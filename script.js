@@ -33,7 +33,11 @@
             alert("City not found. Please try again.");
             return;
         }
-
+        const cityInfo = document.getElementById("cityInfo");
+        cityInfo.innerHTML = "";
+        
+        
+        
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${cityData.latitude}&longitude=${cityData.longitude}&hourly=temperature_2m,precipitation_probability,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe/Dublin`;
         
         const weatherResponse = await fetch(weatherUrl);
@@ -41,21 +45,43 @@
             throw new Error("Failed to fetch weather data");
         }
         const weatherData = await weatherResponse.json();
+        const weatherInfo = document.getElementById("weatherInfo");
+        weatherInfo.innerHTML = "";
+
+
+        const forecastDates = weatherData.daily.time;
+        const maxTemperatures = weatherData.daily.temperature_2m_max;
+        const minTemperatures = weatherData.daily.temperature_2m_min;
+
         const temperature  = weatherData.hourly.temperature_2m[0];
         const precipitationProbability = weatherData.hourly.precipitation_probability[0];
         const windSpeed = weatherData.hourly.wind_speed_10m[0];
 
+        
+        const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cityData.latitude}&longitude=${cityData.longitude}&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=Europe/Dublin`;
+        const airQualityResponse = await fetch(airQualityUrl);
+        if (!airQualityResponse.ok) {
+            throw new Error("Failed to fetch air quality data");
+        }
+        const airQualityData = await airQualityResponse.json();
+        const airQualityInfo = document.getElementById("airQualityInfo");
+        airQualityInfo.innerHTML = "";
 
-        const cityInfo = document.getElementById("cityInfo");
-        const weatherInfo = document.getElementById("weatherInfo");
-        weatherInfo.innerHTML = "";
-        cityInfo.innerHTML = "";
+        const pm10 = airQualityData.hourly.pm10[0];
+        const pm25 = airQualityData.hourly.pm2_5[0];
+        const ozone = airQualityData.hourly.ozone[0];
 
-        const p = document.createElement("p");
-        const h2 = document.createElement("h2");
+
+
+        const cityDetails = document.createElement("p");
+        const cityTitle = document.createElement("h2");
 
         const weatherTitle = document.createElement("h2");
         const weatherDetails = document.createElement("p");
+
+        const airQualityTitle = document.createElement("h2");
+        const airQualityDetails = document.createElement("p");
+
 
         weatherTitle.textContent  = "Weather Forecast";
         weatherDetails.textContent = `Temperature: ${temperature}°C Precipitation Probability: ${precipitationProbability}% Wind Speed: ${windSpeed} km/h`;
@@ -63,13 +89,20 @@
         weatherInfo.appendChild(weatherTitle);
         weatherInfo.appendChild(weatherDetails);
 
-        p.textContent = `Latitude: ${cityData.latitude}, Longitude: ${cityData.longitude}`;
-        h2.textContent = `City: ${cityData.name}, ${cityData.country}`;
-        cityInfo.appendChild(h2);
-        cityInfo.appendChild(p);
+        cityDetails.textContent = `Latitude: ${cityData.latitude}, Longitude: ${cityData.longitude}`;
+        cityTitle.textContent = `City: ${cityData.name}, ${cityData.country}`;
+
+        cityInfo.appendChild(cityTitle);
+        cityInfo.appendChild(cityDetails);
+
+        airQualityTitle.textContent = "Air Quality";
+        airQualityDetails.textContent = `PM10: ${pm10} μg/m³, PM2.5: ${pm25} μg/m³, Ozone: ${ozone} μg/m³`;
+        airQualityInfo.appendChild(airQualityTitle);
+        airQualityInfo.appendChild(airQualityDetails);
 
         console.log(data);
         console.log(weatherData);
+        console.log(airQualityData);
 
     } catch (error) {
         console.error("Error:", error);
