@@ -26,14 +26,6 @@ body > p {
     margin-bottom: 25px;
 }
 
-#searchForm {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 28px;
-    gap: 10px;
-}
-
 
 #searchForm {
     display: flex;
@@ -174,7 +166,7 @@ body > p {
 
 .air-quality-details {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 15px;
     margin-top: 20px;
 }

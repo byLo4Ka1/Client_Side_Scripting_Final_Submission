@@ -80,10 +80,15 @@
 
     const form = document.getElementById('searchForm');
 
+    //Declaring searchButton to disable it when we click on it to avoid multiple clicks and server overload
+
+    const searchButton = form.querySelector('button[type="submit"]');
+
 
     form.addEventListener('submit', async function(event) {
 
         event.preventDefault();
+        searchButton.disabled = true;
 
         //Declaring label from html, checking for not empty space also: 
 
@@ -91,6 +96,7 @@
         
         if(!cityName){
             alert("Please enter a city name.");
+            searchButton.disabled = false;
             return;
         }
 
@@ -120,7 +126,7 @@
 
         //Taking the First result from array data basically Recreated JSON to JavaScript
 
-        const cityData = data.results[0];
+        const cityData = data.results?.[0];
 
         //Checking for none empty City Data
 
@@ -186,9 +192,10 @@
 
         //Declaring constants for airQuality Data
 
-        const pm10 = airQualityData.hourly.pm10[0];
-        const pm25 = airQualityData.hourly.pm2_5[0];
-        const ozone = airQualityData.hourly.ozone[0];
+        const pm10 = airQualityData.current.pm10;
+        const pm25 = airQualityData.current.pm2_5;
+        const ozone = airQualityData.current.ozone;
+        const usAqi = airQualityData.current.us_aqi;
 
         //Declaration for Air Quality finished
 
@@ -215,17 +222,14 @@
 
         //Finished
 
-        //Creating elements for second container weather
+        //Creating element for second container weather
 
         const weatherTitle = document.createElement("h2");
-        const weatherDetails = document.createElement("p");
-
         //Finished
 
         //Creating elements for third container AirQuality
 
         const airQualityTitle = document.createElement("h2");
-        const airQualityDetails = document.createElement("p");
 
         //Finished
 
@@ -359,8 +363,12 @@
             cardTitle.textContent = title;
 
             const cardValue = document.createElement("p");
-            cardValue.textContent = `${value} μg/m³`;
-
+            if (title === "US AQI") {
+                cardValue.textContent = value;
+            } 
+            else {
+                cardValue.textContent = `${value} μg/m³`;
+            }
             card.appendChild(cardTitle);
             card.appendChild(cardValue);
 
@@ -372,6 +380,7 @@
         airDetailsContainer.appendChild(createAirCard("PM10", pm10));
         airDetailsContainer.appendChild(createAirCard("PM2.5", pm25));
         airDetailsContainer.appendChild(createAirCard("Ozone", ozone));
+        airDetailsContainer.appendChild(createAirCard("US AQI", usAqi));
 
         //Appending afterwards
 
@@ -465,6 +474,9 @@
     } catch (error) {
         console.error("Error:", error);
         }
+    finally {
+    searchButton.disabled = false;
+}
 
     });
 
