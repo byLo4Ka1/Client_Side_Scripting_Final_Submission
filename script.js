@@ -34,6 +34,23 @@
             return;
         }
         const cityInfo = document.getElementById("cityInfo");
+        const weatherInfo = document.getElementById("weatherInfo");
+        const weeklyForecast = document.getElementById("weeklyForecast");
+        const airQualityInfo = document.getElementById("airQualityInfo");
+
+        cityInfo.innerHTML = "";
+        weatherInfo.innerHTML = "";
+        weeklyForecast.innerHTML = "";
+        airQualityInfo.innerHTML = "";
+        const imageUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(cityName + " city")}&page_size=1`;
+
+        const imageResponse = await fetch(imageUrl);
+
+        if (!imageResponse.ok) {
+            throw new Error("Failed to fetch city image");
+        }
+
+        const imageData = await imageResponse.json();
         cityInfo.innerHTML = "";
         
         
@@ -45,11 +62,6 @@
             throw new Error("Failed to fetch weather data");
         }
         const weatherData = await weatherResponse.json();
-        const weatherInfo = document.getElementById("weatherInfo");
-        const weeklyForecast = document.getElementById("weeklyForecast");
-        weatherInfo.innerHTML = "";
-        weeklyForecast.innerHTML = "";
-
         
         const forecastDates = weatherData.daily.time;
         const maxTemperatures = weatherData.daily.temperature_2m_max;
@@ -67,8 +79,6 @@
             throw new Error("Failed to fetch air quality data");
         }
         const airQualityData = await airQualityResponse.json();
-        const airQualityInfo = document.getElementById("airQualityInfo");
-        airQualityInfo.innerHTML = "";
 
         const pm10 = airQualityData.hourly.pm10[0];
         const pm25 = airQualityData.hourly.pm2_5[0];
@@ -87,22 +97,113 @@
         const airQualityDetails = document.createElement("p");
 
 
-        weatherTitle.textContent  = "Weather Forecast";
-        weatherDetails.textContent = `Temperature: ${temperature}°C Precipitation Probability: ${precipitationProbability}% Wind Speed: ${windSpeed} km/h`;
-            
+        weatherTitle.textContent = "Weather Forecast";
+
+        const weatherDetailsContainer = document.createElement("div");
+        weatherDetailsContainer.className = "weather-details";
+
+        const temperatureCard = document.createElement("div");
+        temperatureCard.className = "weather-card";
+
+        const temperatureTitle = document.createElement("h3");
+        temperatureTitle.textContent = "Temperature";
+
+        const temperatureValue = document.createElement("p");
+        temperatureValue.textContent = `${temperature}°C`;
+
+        temperatureCard.appendChild(temperatureTitle);
+        temperatureCard.appendChild(temperatureValue);
+
+        const rainCard = document.createElement("div");
+        rainCard.className = "weather-card";
+
+        const rainTitle = document.createElement("h3");
+        rainTitle.textContent = "Precipitation";
+
+        const rainValue = document.createElement("p");
+        rainValue.textContent = `${precipitationProbability}%`;
+
+        rainCard.appendChild(rainTitle);
+        rainCard.appendChild(rainValue);
+
+        const windCard = document.createElement("div");
+        windCard.className = "weather-card";
+
+        const windTitle = document.createElement("h3");
+        windTitle.textContent = "Wind Speed";
+
+        const windValue = document.createElement("p");
+        windValue.textContent = `${windSpeed} km/h`;
+
+        windCard.appendChild(windTitle);
+        windCard.appendChild(windValue);
+
+        weatherDetailsContainer.appendChild(temperatureCard);
+        weatherDetailsContainer.appendChild(rainCard);
+        weatherDetailsContainer.appendChild(windCard);
+
         weatherInfo.appendChild(weatherTitle);
-        weatherInfo.appendChild(weatherDetails);
+        weatherInfo.appendChild(weatherDetailsContainer);
 
         cityDetails.textContent = `Latitude: ${cityData.latitude}, Longitude: ${cityData.longitude}`;
         cityTitle.textContent = `City: ${cityData.name}, ${cityData.country}`;
 
+        
+
+        const cityImage = document.createElement("img");
+        cityImage.src = imageData.results[0].thumbnail;
+
+        cityImage.onerror = function() {
+        cityImage.alt = "City image is unavailable";
+        cityImage.style.display = "none";
+        };
+
+        cityImage.alt = `Photo of ${cityName}`;
+        cityImage.style.width = "100%";
+        cityImage.style.borderRadius = "8px";
+
         cityInfo.appendChild(cityTitle);
+        cityInfo.appendChild(cityImage);
+        const photoCredit = document.createElement("p");
+
+        photoCredit.textContent = `Photo by ${imageData.results[0].creator} · ${imageData.results[0].license}`;
+
+        photoCredit.style.fontSize = "11px";
+        photoCredit.style.color = "#94a3b8";
+        photoCredit.style.textAlign = "left";
+
+        cityInfo.appendChild(photoCredit);
         cityInfo.appendChild(cityDetails);
 
+        
         airQualityTitle.textContent = "Air Quality";
-        airQualityDetails.textContent = `PM10: ${pm10} μg/m³, PM2.5: ${pm25} μg/m³, Ozone: ${ozone} μg/m³`;
+
+        const airDetailsContainer = document.createElement("div");
+        airDetailsContainer.className = "air-quality-details";
+
+        function createAirCard(title, value) {
+            const card = document.createElement("div");
+            card.className = "air-quality-card";
+
+            const cardTitle = document.createElement("h3");
+            cardTitle.textContent = title;
+
+            const cardValue = document.createElement("p");
+            cardValue.textContent = `${value} μg/m³`;
+
+            card.appendChild(cardTitle);
+            card.appendChild(cardValue);
+
+            return card;
+        }
+
+        airDetailsContainer.appendChild(createAirCard("PM10", pm10));
+        airDetailsContainer.appendChild(createAirCard("PM2.5", pm25));
+        airDetailsContainer.appendChild(createAirCard("Ozone", ozone));
+
         airQualityInfo.appendChild(airQualityTitle);
-        airQualityInfo.appendChild(airQualityDetails);
+        airQualityInfo.appendChild(airDetailsContainer);
+
 
         weeklyTitle.textContent = "7-Day Forecast";
         weeklyForecast.appendChild(weeklyTitle);
@@ -170,6 +271,7 @@
         console.log(data);
         console.log(weatherData);
         console.log(airQualityData);
+        console.log(imageData);
 
     } catch (error) {
         console.error("Error:", error);
