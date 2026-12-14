@@ -30,8 +30,7 @@
 
     async function getAirQualityData(latitude, longitude, timezone)
     {
-        const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&hourly=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=${timezone}`;
-        
+        const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5,pm10,ozone&hourly=pm2_5,pm10,ozone&timezone=${timezone}`;        
         //Checking for server response
 
         const airQualityResponse = await fetch(airQualityUrl);
@@ -44,6 +43,40 @@
     }
 
     //Function finished
+
+    //Using Async function to get API and also checking for server ressponse again for city image 
+
+    async function getCityImage(cityName) {
+
+        //Variable imageData to use it for try catch to check if the imageData has a picture of City We enter
+
+       let imageData = null;
+
+        try {
+            const imageUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(cityName + " city")}&page_size=1`;
+
+            const imageResponse = await fetch(imageUrl);
+
+            if (!imageResponse.ok) {
+                throw new Error("Failed to fetch city image");
+            }
+
+            imageData = await imageResponse.json();
+
+            if (!imageData.results || imageData.results.length === 0) {
+            console.log("No city image found");
+            }
+
+        } catch (imageError) {
+            console.log("City image could not be loaded:", imageError);
+        }
+        return imageData;
+    //Checking is finished here
+    }
+
+
+
+
 
     const form = document.getElementById('searchForm');
 
@@ -109,32 +142,6 @@
         weatherInfo.innerHTML = "";
         weeklyForecast.innerHTML = "";
         airQualityInfo.innerHTML = "";
-
-
-        //Variable imageData to use it for try catch to check if the imageData has a picture of City We enter
-
-       let imageData = null;
-
-        try {
-            const imageUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(cityName + " city")}&page_size=1`;
-
-            const imageResponse = await fetch(imageUrl);
-
-            if (!imageResponse.ok) {
-                throw new Error("Failed to fetch city image");
-            }
-
-            imageData = await imageResponse.json();
-
-            if (!imageData.results || imageData.results.length === 0) {
-            console.log("No city image found");
-            }
-
-        } catch (imageError) {
-            console.log("City image could not be loaded:", imageError);
-        }
-
-    //Checking is finished here
         
         
         //Using function to get data 
@@ -158,6 +165,23 @@
         const windSpeed = weatherData.hourly.wind_speed_10m[0];
 
         //Weather Data declating finished
+
+        //Using function to get Air Quality Data
+
+        const airQualityData = await getAirQualityData(
+            cityData.latitude,
+            cityData.longitude,
+            cityData.timezone
+        );
+        
+        //Finished getting Air Quality Data
+        
+
+        //Using function to get City Image Data
+
+        const imageData = await getCityImage(cityName);
+
+        //Finished getting City Image Data
 
 
         //Declaring constants for airQuality Data
@@ -283,6 +307,7 @@
       if (imageData && imageData.results && imageData.results.length > 0) {
 
         const cityImage = document.createElement("img");
+        const photoCredit = document.createElement("p");
         cityImage.src = imageData.results[0].thumbnail;
 
         //The function .onerror is used to check if image is available if image is available this part of code is being skipped
@@ -290,7 +315,8 @@
         cityImage.onerror = function() {
             cityImage.alt = "City image is unavailable";
             cityImage.style.display = "none";
-    };
+            photoCredit.style.display = "none";
+        };
 
         //Appending the photo to CityInfo Container
 
@@ -302,7 +328,6 @@
 
         //License info about photo cause of author rules
 
-        const photoCredit = document.createElement("p");
         photoCredit.textContent = `Photo by ${imageData.results[0].creator} · ${imageData.results[0].license}`;
 
         photoCredit.style.fontSize = "11px";
